@@ -1,0 +1,11 @@
+# Chỉ các luật của SketchUp: yêu cầu Extension Warehouse, API lỗi thời, lỗi API đã biết.
+# Chạy bằng scripts/check.ps1, không chạy rubocop trần (sẽ bật cả luật style).
+plugins:
+  - rubocop-sketchup
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: disable
+  SketchUp:
+    SourcePath: extension
+    TargetSketchUpVersion: 2026

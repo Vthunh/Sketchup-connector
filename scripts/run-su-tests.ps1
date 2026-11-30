@@ -1,6 +1,7 @@
 ﻿# Chạy test tầng 3 (trong SketchUp thật) bằng TestUp 2 chế độ CI.
 # Thoát 0 chỉ khi mọi test pass. Khác 0 khi: fail/lỗi/skip (1), thiếu SketchUp (2),
-# quá thời gian (3), không có kết quả (4), không tìm thấy test nào (5), SketchUp đang mở (6).
+# quá thời gian (3), không có kết quả (4), không tìm thấy test nào (5), SketchUp đang mở (6),
+# có file TC_*.rb không chạy (7).
 param(
   [string]$Version = "2026",
   [string]$Suite = (Join-Path $PSScriptRoot "..\tests\su"),
@@ -67,5 +68,14 @@ foreach ($f in $r.fails) { Write-Host "  [$($f.type)] $($f.class)#$($f.name): $(
 
 # 0 test vẫn báo "Success": coi là hỏng để không xanh giả.
 if ($s.total -eq 0) { Write-Host "KHÔNG TÌM THẤY TEST NÀO trong $suitePath"; exit 5 }
+
+# TestUp bỏ qua im lặng file test nạp lỗi (C01: thiếu require vẫn ra "Success").
+# Mọi TC_*.rb trong suite phải có class tương ứng trong kết quả.
+$ran = @($r.passes) + @($r.fails) + @($r.skips) | ForEach-Object { $_.class }
+$missing = Get-ChildItem $suitePath -Filter "TC_*.rb" | ForEach-Object { $_.BaseName } | Where-Object { $ran -notcontains $_ }
+if ($missing) {
+  Write-Host "FILE TEST KHÔNG CHẠY (nạp lỗi? xem Ruby Console): $($missing -join ', ')"
+  exit 7
+}
 if ($r.status.code -ne "Success") { exit 1 }
 exit 0
