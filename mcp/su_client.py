@@ -6,12 +6,14 @@ import socket
 import tempfile
 from pathlib import Path
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 PROTOCOL_VERSION = 1  # phải khớp PROTOCOL_VERSION ở extension/su_connector/version.rb
 REGISTRY_DIR = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "su-connector" / "instances"
 TIMEOUT = 30
 
 
-class SketchUpError(Exception):
+class SketchUpError(ToolError):  # ToolError: SDK mới chuyển nguyên văn lỗi cho Claude
     def __init__(self, code: str, message: str):
         super().__init__(f"{code}: {message}")
         self.code = code

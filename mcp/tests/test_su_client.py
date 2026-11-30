@@ -145,3 +145,16 @@ def test_screenshot_tool_returns_png_and_deletes_file(registry, fakes, tmp_path,
     img = server.screenshot(width=400)
     assert img.data.startswith(b"\x89PNG")
     assert not png.exists()
+
+
+def test_tool_error_text_reaches_claude(registry, fakes, monkeypatch):
+    # SDK mcp 2.x che mọi exception không phải ToolError thành «Error executing tool <tên>»
+    import anyio
+    from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
+
+    add(fakes, registry, 100, replies={"eval_ruby": ("ERR", "RUBY_ERROR", "RuntimeError: loi co y")})
+    monkeypatch.setattr(su, "REGISTRY_DIR", registry)
+    with pytest.raises(ToolError) as e:
+        anyio.run(server.mcp.call_tool, "eval_ruby", {"code": "raise"})
+    assert not isinstance(e.value, UnexpectedToolError)
+    assert "RUBY_ERROR" in str(e.value) and "loi co y" in str(e.value)

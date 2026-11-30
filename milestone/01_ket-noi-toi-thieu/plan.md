@@ -139,3 +139,6 @@ Cấu hình, script, docs (R6, R9):
    giữ file, báo `BUSY` (SketchUp đang chạy lệnh dài không bị coi là đã chết).
 6. Kiểm đột biến R6: bỏ `abort_operation` → `test_eval_ruby_error_leaves_model_unchanged` đỏ
    (Expected 4, Actual 5); đã trả lại.
+7. **Lỗi bị SDK che** (nghiệm thu tay mục 6): mcp 2.x chỉ chuyển nguyên văn `ToolError`,
+   exception khác thành «Error executing tool <tên>». `SketchUpError` đổi sang kế thừa
+   `ToolError`; pytest `test_tool_error_text_reaches_claude` gọi qua `server.mcp.call_tool`.
