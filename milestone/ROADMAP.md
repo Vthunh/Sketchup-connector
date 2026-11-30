@@ -13,3 +13,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 00 | spike-testup-ci | 4-Test | 2026-11-30 | tầng 3 chạy được: mở kèm file mẫu (Welcome chặn khi mở trống), ≈ 10 s/lượt, chỉ tin JSON; chờ chủ xác nhận lượt focus |
 | 00 | spike-testup-ci | xong | 2026-11-30 | focus cửa sổ không cần (chủ xác nhận lượt 5); kết quả ở `docs/testing.md` |
 | 01 | ket-noi-toi-thieu | 2-Design | 2026-11-30 | intent được chấp nhận, 5 câu hỏi mở chuyển sang spec |
+| 01 | ket-noi-toi-thieu | 3-Build | 2026-11-30 | spec được chấp nhận (thêm R10 lint) |
