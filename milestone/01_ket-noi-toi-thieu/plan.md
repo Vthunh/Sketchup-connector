@@ -122,3 +122,20 @@ Cấu hình, script, docs (R6, R9):
   bị xoá, lệch `protocol` → lỗi rõ (R1, R2).
 - `docs/nghiem-thu.md` điền đủ R1–R8 trên SketchUp 2026 với model thật của chủ; mục nào
   không làm được ghi «chưa có bằng chứng».
+
+## Lệch plan khi implement (ghi theo luật 7)
+
+1. **SDK `mcp` là 2.3.0**: `FastMCP` / `mcp.server.fastmcp` đã đổi thành
+   `MCPServer` / `mcp.server.mcpserver` (API `@tool()`, `Image(data=, format=)` giữ nguyên).
+   Ghim `mcp>=2.3,<3`. `uv` tự chọn Python 3.14 do nó quản lý.
+2. **TestUp bỏ qua im lặng file test nạp lỗi** (gặp khi viết `TC_Commands` trước
+   `commands.rb`: kết quả vẫn `Success`, 2 test). `run-su-tests.ps1` đối chiếu mọi `TC_*.rb`
+   với class trong kết quả, thiếu thì thoát 7.
+3. `.claude/settings.json` thêm `allow` cho 4 tool chỉ đọc (plan chỉ ghi `ask` cho
+   `eval_ruby`), để đọc model không hỏi mỗi lần.
+4. Số phiên bản lặp ở loader `su_connector.rb` (loader không được nạp file khác theo quy
+   ước SketchUp); `TC_Protocol#test_loader_version_matches_version_rb` bắt lệch.
+5. `list_instances`: chỉ xoá file registry khi **cổng từ chối kết nối**; quá thời gian thì
+   giữ file, báo `BUSY` (SketchUp đang chạy lệnh dài không bị coi là đã chết).
+6. Kiểm đột biến R6: bỏ `abort_operation` → `test_eval_ruby_error_leaves_model_unchanged` đỏ
+   (Expected 4, Actual 5); đã trả lại.

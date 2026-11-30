@@ -1,12 +1,29 @@
 # Test
 
-Ba tầng. `scripts/check.ps1` (C01) sẽ gọi cả ba; hiện mới có tầng 3.
+`scripts\check.ps1` chạy ba tầng theo thứ tự, dừng ở tầng đỏ đầu tiên (≈ 25 s):
 
-| Tầng | Kiểm gì | Chạy bằng | Trạng thái |
-|---|---|---|---|
-| 1. Logic Ruby thuần | entity → JSON, bộ lọc, giao thức | Ruby + minitest, không cần SketchUp | chưa có (C01) |
-| 2. MCP server | tool gọi đúng lệnh, lỗi, lệch phiên bản | pytest + socket server giả | chưa có (C01) |
-| 3. Trong SketchUp thật | Ruby API thật trên file mẫu | TestUp 2 chế độ CI, `scripts/run-su-tests.ps1` | **chạy được** (C00) |
+| Tầng | Kiểm gì | Chạy bằng |
+|---|---|---|
+| 1. Lint | yêu cầu Extension Warehouse (namespace, cấu trúc file), API lỗi thời / lỗi đã biết với SketchUp 2026 | `rubocop-sketchup`, Ruby 3.4 ngoài SketchUp, gem trong `vendor/bundle` |
+| 2. MCP server | chọn instance, file registry chết / bận, lệch giao thức, lỗi chuyển tiếp, ảnh | pytest + SketchUp giả (socket server trong thread), `mcp/tests/` |
+| 3. Trong SketchUp thật | lệnh trên model thật, giao thức, undo, server + registry | TestUp 2 chế độ CI, `scripts\run-su-tests.ps1` |
+
+Không có tầng «logic Ruby thuần» riêng: gần hết code gọi Ruby API, chạy thật trong SketchUp
+chỉ ~10 s nên không giả lập đối tượng SketchUp (C01). Đường đầu-cuối Claude Code → MCP →
+SketchUp thật không có test tự động: nghiệm thu tay ở `docs/nghiem-thu.md`.
+
+Output khoẻ mạnh của `check.ps1` (dòng cảnh báo `ostruct` của rubocop-sketchup là vô hại):
+
+```
+6 files inspected, no offenses detected
+9 passed in 7.20s
+Success: 21 test, 21 pass, 0 fail, 0 lỗi, 0 skip
+```
+
+**Điều kiện máy cho tầng 1:** Ruby 3.4 (RubyInstaller+Devkit, `C:\Ruby34-x64`); script tự
+tìm nếu chưa có trong PATH. Không dùng Ruby 4.0: `rubocop-sketchup` 2.2.0 dùng `ostruct`, bị
+gỡ khỏi gem mặc định ở 4.0. **Tầng 3:** đã chạy `scripts\dev-install.ps1` (TC_Protocol đỏ
+nếu chưa).
 
 ## Tầng 3: `scripts/run-su-tests.ps1`
 
@@ -25,7 +42,14 @@ Success: 2 test, 2 pass, 0 fail, 0 lỗi, 0 skip
 
 Mã thoát của script: 0 xanh · 1 có fail / lỗi / skip · 2 không thấy SketchUp · 3 quá
 thời gian (đã kill) · 4 không có file kết quả · 5 không tìm thấy test nào · 6 đang có
-SketchUp mở.
+SketchUp mở · 7 có file `TC_*.rb` không chạy.
+
+**Bẫy đã gặp (C01):** file test nạp lỗi (ví dụ `require` file chưa có) bị TestUp **bỏ qua im
+lặng**, kết quả vẫn `Success` với số test ít hơn. Script đối chiếu mọi `TC_*.rb` trong suite
+với các class có trong kết quả, thiếu thì mã 7. Lỗi nạp thật chỉ hiện trong Ruby Console.
+
+Test `require` thẳng file trong `extension/` theo đường dẫn, nên luôn kiểm code trong repo,
+không phải bản đang cài.
 
 **Điều kiện máy:**
 - TestUp **2.5.4** cài trong SketchUp (Extension Manager → Install Extension, file `.rbz`

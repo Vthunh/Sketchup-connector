@@ -5,12 +5,16 @@ Quy trình làm việc (SDLC) ở `.claude/CLAUDE.md`, không ở file này.
 
 ## Commands
 
-- `scripts\run-su-tests.ps1` — test tầng 3 trong SketchUp thật (TestUp CI), ≈ 10 s, cửa sổ
-  SketchUp bật lên rồi tự tắt. Phải đóng mọi SketchUp trước. Khoẻ mạnh: dòng cuối
-  `Success: N test, N pass, 0 fail, 0 lỗi, 0 skip`. Chi tiết: `docs/testing.md`.
+- `scripts\check.ps1` — **lệnh kiểm duy nhất**: lint → pytest → test trong SketchUp thật,
+  ≈ 25 s, cửa sổ SketchUp bật lên rồi tự tắt. Phải đóng mọi SketchUp trước. Khoẻ mạnh:
+  `no offenses detected`, `N passed`, `Success: N test, N pass, 0 fail, 0 lỗi, 0 skip`.
+- `scripts\run-su-tests.ps1` — chỉ tầng SketchUp (TestUp CI), ≈ 10 s.
+- `scripts\dev-install.ps1 [-Uninstall]` — nạp extension từ repo vào SketchUp 2026 (một file
+  trong Plugins). **Chủ chạy**, agent không chạy.
+- MCP server: `.mcp.json` (`uv run --directory mcp python server.py`), nạp khi mở phiên
+  Claude Code; `eval_ruby` luôn hỏi chủ (`.claude/settings.json`).
 
-Change 01 tạo `scripts/check.ps1` (một lệnh chạy cả ba tầng test, thoát
-khác 0 khi fail) và lệnh build `.rbz`; khi đó ghi vào đây kèm mẫu output khoẻ mạnh.
+Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay: `docs/nghiem-thu.md`.
 
 ## Conventions
 
@@ -52,3 +56,5 @@ sửa test. Chi tiết từng tầng test và bảng nghiệm thu tay trong Sket
 ## Things Claude gets wrong
 
 - (Lỗi lặp lại lần thứ hai thì ghi vào đây.)
+- SDK `mcp` là 2.x: `from mcp.server.mcpserver import MCPServer, Image` — `FastMCP` /
+  `mcp.server.fastmcp` của 1.x không còn.
