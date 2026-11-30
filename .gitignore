@@ -1,0 +1,5 @@
+# Build ra E:\AI\Antigravity\bin\, không để trong repo
+*.rbz
+__pycache__/
+*.pyc
+.venv/
