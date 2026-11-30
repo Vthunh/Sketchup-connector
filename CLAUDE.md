@@ -5,7 +5,11 @@ Quy trình làm việc (SDLC) ở `.claude/CLAUDE.md`, không ở file này.
 
 ## Commands
 
-Chưa có. Change 01 tạo `scripts/check.ps1` (một lệnh chạy cả ba tầng test, thoát
+- `scripts\run-su-tests.ps1` — test tầng 3 trong SketchUp thật (TestUp CI), ≈ 10 s, cửa sổ
+  SketchUp bật lên rồi tự tắt. Phải đóng mọi SketchUp trước. Khoẻ mạnh: dòng cuối
+  `Success: N test, N pass, 0 fail, 0 lỗi, 0 skip`. Chi tiết: `docs/testing.md`.
+
+Change 01 tạo `scripts/check.ps1` (một lệnh chạy cả ba tầng test, thoát
 khác 0 khi fail) và lệnh build `.rbz`; khi đó ghi vào đây kèm mẫu output khoẻ mạnh.
 
 ## Conventions

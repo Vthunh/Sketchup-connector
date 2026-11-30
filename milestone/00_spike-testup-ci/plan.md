@@ -16,13 +16,20 @@ Dữ kiện đã kiểm:
 
 - `tests/su/TC_Smoke.rb` (mới) — 2 test: model đang mở không nil; ghi `Sketchup.version`
   và `RUBY_VERSION`. Giữ lại sau spike.
-- `tests/su/TC_SpikeFail.rb` (mới, **xoá ở cuối spike**) — một test fail, một test ném lỗi,
-  để xem JSON báo hai loại này ra sao.
-- `tests/su/ci.yml` (mới) — `Path: %CONFIG_DIR%`, `Output` ra `tests/su/out/results.json`,
-  `KeepOpen: false`.
-- `scripts/run-su-tests.ps1` (mới) — mở SketchUp với tham số CI, chờ thoát (timeout 180 s,
-  quá thì kill và báo), đọc JSON, in tóm tắt, thoát 0 / khác 0. C01 gọi lại script này.
-- `.gitignore` — thêm `tests/su/out/`.
+- `tests/spike-fail/TC_SpikeFail.rb` (mới, **xoá ở cuối spike**) — một test fail, một test
+  ném lỗi, để xem JSON báo hai loại này ra sao. Thư mục riêng (suite riêng) để chạy tách
+  khỏi `TC_Smoke`. *(Lệch plan gốc: ban đầu đặt chung `tests/su/`.)*
+- `scripts/run-su-tests.ps1` (mới) — **tự sinh `ci.yml`** vào `tests/out/` với đường dẫn
+  tuyệt đối (đọc mã TestUp: `ErrorLogPath` không hiểu `%CONFIG_DIR%`), mở SketchUp với tham
+  số CI, chờ thoát (timeout 180 s, quá thì kill), đọc JSON, in tóm tắt, thoát 0 / khác 0.
+  Coi file kết quả rỗng và «0 test» là hỏng. C01 gọi lại script này. *(Lệch plan gốc: bỏ
+  file `tests/su/ci.yml` commit sẵn.)*
+- `.gitignore` — thêm `tests/out/`.
+- `tests/fixtures/empty.skp` (mới) — *(lệch plan, sau lượt 0)*: chép từ template `Temp04a - AEC.skp`
+  (7,5 KB) của SketchUp 2026; script mở kèm file này vì hộp Welcome chặn chế độ CI khi mở trống.
+- `scripts/run-su-tests.ps1` thêm *(lệch plan)*: tham số `-Model`; từ chối chạy khi có
+  SketchUp đang mở (mã 6), vì TestUp thoát bằng `close(true)`.
+- `CLAUDE.md` — mục Commands thêm `run-su-tests.ps1`.
 - `docs/testing.md` (mới) — số đo của spike + quy trình khi đổi phiên bản SketchUp.
 - `milestone/ROADMAP.md` — thêm dòng trạng thái C00.
 
@@ -53,6 +60,10 @@ Dữ kiện đã kiểm:
 - **Cửa sổ phải được focus thì mới chạy** (có báo cáo trên forum). Nếu đúng: tầng 3 không
   chạy được khi chủ đang làm việc khác. Khi đó tầng 3 chỉ chạy trước khi phát hành, không
   nằm trong `check.ps1` hằng ngày.
+- Đọc mã TestUp: lần chạy đầu nó có thể **tự cài gem `minitest-reporters` qua mạng**
+  (`GemHelper.require`) — thêm lý do phải bỏ lượt đầu. Khi thoát, TestUp gọi
+  `active_model.close(true)` (bỏ mọi thay đổi) rồi `Sketchup.quit`; nó chạy trong instance
+  SketchUp riêng do script mở, nhưng chủ vẫn nên lưu việc đang làm trước khi chạy.
 - **Không ra mã thoát tin được**: script dựa vào JSON chứ không dựa vào mã thoát của SketchUp.
 - Spike chạy SketchUp nhiều lần trên máy chủ, sẽ **bật cửa sổ lên** trong lúc chạy.
 - Phương án đã loại: self-hosted GitHub runner (máy phải mở + đăng nhập SketchUp suốt,

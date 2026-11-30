@@ -10,3 +10,5 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 00 | spike-testup-ci | 1-Plan | 2026-11-30 | đo TestUp 2 chế độ CI trên SketchUp 2026: headless, focus cửa sổ, Welcome/license, KeepOpen; kết quả vào `docs/testing.md` |
 | 01 | ket-noi-toi-thieu | 1-Plan | 2026-11-30 | 4 tool (`get_model_info`, `get_selection`, `screenshot`, `eval_ruby`) + `scripts/check.ps1` + `.mcp.json`; chờ C00 |
 | 00 | spike-testup-ci | 3-Build | 2026-11-30 | plan được chấp nhận |
+| 00 | spike-testup-ci | 4-Test | 2026-11-30 | tầng 3 chạy được: mở kèm file mẫu (Welcome chặn khi mở trống), ≈ 10 s/lượt, chỉ tin JSON; chờ chủ xác nhận lượt focus |
+| 00 | spike-testup-ci | xong | 2026-11-30 | focus cửa sổ không cần (chủ xác nhận lượt 5); kết quả ở `docs/testing.md` |
