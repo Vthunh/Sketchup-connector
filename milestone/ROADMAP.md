@@ -16,3 +16,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 01 | ket-noi-toi-thieu | 3-Build | 2026-11-30 | spec được chấp nhận (thêm R10 lint) |
 | 01 | ket-noi-toi-thieu | nghiệm thu | 2026-11-30 | check.ps1 xanh (lint 0, pytest 9, SketchUp 21); chờ mở phiên Claude Code mới + nghiệm thu tay |
 | 01 | ket-noi-toi-thieu | nghiệm thu | 2026-12-01 | nghiệm thu tay 10/10 đạt (`docs/nghiem-thu.md`); lỗi mục 6 sửa ở e128de6; chờ chủ duyệt diff |
+| 01 | ket-noi-toi-thieu | xong | 2026-12-01 | chủ **tạm duyệt** diff (fa95bc5..29e2cf2), chưa đọc từng dòng; câu hỏi mở Q3 (câu hỏi hay gặp) chờ dùng thật |
