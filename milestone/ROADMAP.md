@@ -20,3 +20,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 02 | run-snippet | 1-Plan | 2026-12-01 | change nhỏ: tool `run_snippet` chạy `snippets/*.rb` (chủ duyệt lúc merge) không hỏi; qua lệnh `eval_ruby` sẵn có, không đổi giao thức; chờ chủ chấp nhận plan |
 | 02 | run-snippet | nghiệm thu | 2026-12-01 | check.ps1 xanh (lint 0, pytest 21, SketchUp 24); chờ mở phiên Claude Code mới + nghiệm thu tay C02 |
 | 02 | run-snippet | nghiệm thu | 2026-12-01 | nghiệm thu tay 3/3 đạt (`docs/nghiem-thu.md`): không hỏi quyền, `BEP`/`Light` khớp, ≈ 330 ms trên model mục 10 C01; chờ chủ duyệt diff |
+| 03 | duyet-plan-ve | 2-Design | 2026-12-01 | change lớn: duyệt plan vẽ một lần (`ok vẽ`), `eval_ruby` không hỏi trong lượt đó, tối đa 30 lệnh; intent được chấp nhận; đã đo hook vs luật `ask`; chưa đo Ctrl+Z theo bước |
