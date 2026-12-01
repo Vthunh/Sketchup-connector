@@ -24,3 +24,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 03 | duyet-plan-ve | 3-Build | 2026-12-02 | spec được chấp nhận: hook `ok vẽ` (đã đo hook vs `ask`, hook lỗi → hỏi), `step` + rào observer (đã đo TestUp), bản sao ra `data\`; chờ plan |
 | 03 | duyet-plan-ve | 3-Build | 2026-12-02 | plan được chấp nhận: giữ PROTOCOL_VERSION 1, hạn 30 phút |
 | 03 | duyet-plan-ve | nghiệm thu | 2026-12-02 | check.ps1 xanh (lint 0, pytest 46, SketchUp 32); đo hook thật qua `claude -p` auto mode: tin thường chặn, `ok vẽ` cho chạy; chờ phiên Claude Code mới + nghiệm thu tay C03 |
+| 04 | doc-cai-dat-scene-phim-tat | 1-Plan | 2026-12-02 | change nhỏ: 3 snippet chỉ đọc (`doc-cai-dat`, `doc-scene`, `doc-phim-tat`), không đổi giao thức; sửa đi qua `eval_ruby` + `ok vẽ`; chờ chủ chấp nhận plan |
