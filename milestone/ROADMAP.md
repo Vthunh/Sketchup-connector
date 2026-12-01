@@ -27,3 +27,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 04 | doc-cai-dat-scene-phim-tat | 1-Plan | 2026-12-02 | change nhỏ: 3 snippet chỉ đọc (`doc-cai-dat`, `doc-scene`, `doc-phim-tat`), không đổi giao thức; sửa đi qua `eval_ruby` + `ok vẽ`; chờ chủ chấp nhận plan |
 | 04 | doc-cai-dat-scene-phim-tat | nghiệm thu | 2026-12-02 | plan được chấp nhận; check.ps1 xanh (lint 0, pytest 46, SketchUp 35); `get_shortcuts` đúng định dạng phím\tlệnh trên 2026; chờ phiên Claude Code mới + nghiệm thu tay C04 |
 | 05 | screenshot-goc-nhin | 2-Design | 2026-12-02 | change lớn: `screenshot` thêm góc nhìn chuẩn + zoom vào đối tượng, trả lại góc nhìn của chủ; intent được chấp nhận, 5 câu hỏi mở chuyển sang spec |
+| 05 | screenshot-goc-nhin | 3-Build | 2026-12-02 | spec được chấp nhận: 7 góc, zoom id / đường dẫn (lồng tự tính khung, mơ hồ → AMBIGUOUS), trả lại camera; đã đo camera không vào undo, view.camera sống, view.zoom sai với đồ lồng; giữ PROTOCOL_VERSION 1 |
