@@ -45,3 +45,13 @@ sao** hoặc file trống, không mở file dự án thật.
 | 4 | Esc giữa chừng, gõ một tin khác, nhờ vẽ tiếp | `eval_ruby` hỏi lại | **một phần** (2026-12-02): không bấm Esc, nhưng tin khác sau khi vẽ đã xoá cờ (thư mục cờ đổi lúc 00:52:08, đúng lúc gửi tin) và `eval_ruby` sau đó hỏi. Phần Esc: chưa có bằng chứng |
 | 5 | Ctrl+Z sau khi vẽ xong | mỗi lần bỏ đúng một bước của plan; ghi số lần Ctrl+Z | chưa có bằng chứng. Phiên cũ không làm được: MCP server khởi động trước `feat(C03)` nên không gửi `step` (kết quả thiếu `noi_vao_buoc`), mỗi lệnh một Ctrl+Z. Phải làm ở phiên mới |
 | 6 | đổi tên tạm `.claude/hooks/duyet_ve.py`, nhờ chạy `eval_ruby` (kể cả sau `ok vẽ`) | có hộp hỏi (hook lỗi rơi về hỏi); trả tên lại sau | chưa có bằng chứng |
+
+## C04 — snippet đọc cài đặt, scene, phím tắt (SketchUp 2026)
+
+Chuẩn bị: mở Claude Code **mới** (MCP server đọc lại `snippets/`); model thật có vài scene.
+
+| # | Làm gì | Đạt khi | Kết quả |
+|---|---|---|---|
+| 1 | hỏi «model đang dùng đơn vị gì, style gì, có bật bóng không?» | Claude gọi `run_snippet("doc-cai-dat")`, **không** hỏi quyền; khớp Model Info / Styles / Shadows | chưa có bằng chứng |
+| 2 | hỏi «liệt kê scene, scene nào ẩn tag gì?» | `doc-scene`; 2 scene chủ chọn khớp Scenes panel (tên, tag ẩn) | chưa có bằng chứng |
+| 3 | hỏi «phím tắt của Push/Pull là gì?» | `doc-phim-tat`; khớp Window → Preferences → Shortcuts | chưa có bằng chứng |
