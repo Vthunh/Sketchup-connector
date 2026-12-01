@@ -58,4 +58,61 @@ class TC_Snippets < TestUp::TestCase
   def test_dem_theo_tag_limit
     assert_equal({ total_tags: 3, items: [["Tag A", 4]] }.inspect, run_snippet("dem-theo-tag", { "limit" => 1 }))
   end
+
+  # --- C04: chạy snippet lấy đối tượng Ruby (không qua inspect) để so từng khoá ----------
+
+  def run_obj(snippet, args = {}) # `args` là biến cục bộ snippet đọc qua binding
+    eval(File.read(File.join(DIR, "#{snippet}.rb"), encoding: "UTF-8"), binding, snippet)
+  end
+
+  def no_color?(obj)
+    case obj
+    when Sketchup::Color then false
+    when Hash then obj.values.all? { |v| no_color?(v) }
+    when Array then obj.all? { |v| no_color?(v) }
+    else true
+    end
+  end
+
+  def test_doc_cai_dat
+    r = run_obj("doc-cai-dat")
+    assert(r[:options].key?("UnitsOptions"), r[:options].keys.inspect)
+    assert_includes(%w[in ft mm cm m yd], r[:don_vi])
+    assert(r[:rendering_options].key?("EdgeColorMode"), r[:rendering_options].keys.inspect)
+    assert(no_color?(r), "còn Sketchup::Color trong kết quả")
+    assert_equal(@model.styles.active_style.name, r[:style][:dang_dung])
+    assert_equal(3, r[:camera][:eye].size)
+  end
+
+  def tao_2_scene
+    @model.pages.to_a.each { |p| @model.pages.erase(p) }
+    tag_a = @model.layers["Tag A"]
+    @model.pages.add("Scene A")
+    tag_a.visible = false
+    @model.pages.add("Scene B") # chụp trạng thái hiện tại: Tag A ẩn
+    tag_a.visible = true
+  end
+
+  def test_doc_scene
+    tao_2_scene
+    r = run_obj("doc-scene")
+    assert_equal(2, r[:total])
+    assert_equal(["Scene A", "Scene B"], r[:items].map { |s| s[:ten] })
+    refute_includes(r[:items][0][:tag_an][:items], "Tag A")
+    assert_includes(r[:items][1][:tag_an][:items], "Tag A")
+    assert_equal(["Scene B"], run_obj("doc-scene", { "ten" => "b" })[:items].map { |s| s[:ten] })
+    one = run_obj("doc-scene", { "limit" => 1 })
+    assert_equal([1, 2], [one[:items].size, one[:total]])
+  end
+
+  def test_doc_phim_tat
+    raw = Sketchup.get_shortcuts
+    refute_empty(raw)
+    r = run_obj("doc-phim-tat")
+    assert_equal(raw.size, r[:total])
+    assert(r[:items].all? { |i| i.size == 2 && i.all?(String) && !i[1].empty? }, r[:items].first(3).inspect)
+    lenh = r[:items].first[1]
+    assert_includes(run_obj("doc-phim-tat", { "tim" => lenh })[:items], r[:items].first)
+    assert_equal(1, run_obj("doc-phim-tat", { "limit" => 1 })[:items].size)
+  end
 end
