@@ -44,6 +44,9 @@ Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay:
 - `extension/su_connector.rb` — loader, đăng ký `SketchupExtension`.
 - `extension/su_connector/` — Ruby chạy trong SketchUp: socket server + các lệnh.
 - `mcp/` — MCP server Python, chuyển tool call sang socket.
+- `snippets/` — đoạn Ruby **chỉ đọc** cho tool `run_snippet`, chạy không hỏi quyền. Mỗi file
+  mở đầu bằng khối comment (thành mô tả tool), nhận `args`. Duyệt như code: ai sửa được thư
+  mục này thì chạy được Ruby trong SketchUp của chủ. `TC_Snippets` chạy mọi file.
 - `milestone/` — chuỗi artifact intent → spec → plan, mỗi change một thư mục.
 - `docs/` — chiến lược test, nghiệm thu trong SketchUp, phát hành, bài học.
 - Build artifact (`.rbz`) ra `E:\AI\Antigravity\bin\sketchup-connector\`, không commit.

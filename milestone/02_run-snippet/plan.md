@@ -24,7 +24,8 @@ Thêm một câu hỏi mới = thêm một file `.rb`, không sửa code.
 
 - `mcp/server.py` — tool `run_snippet(name: str, args: dict | None = None, pid: int | None = None)`;
   hàm `snippet_code(name, args) -> str`; mô tả tool sinh lúc khởi động từ khối comment
-  đầu mỗi snippet (gán `__doc__` trước `@mcp.tool()`).
+  đầu mỗi snippet, truyền qua `@mcp.tool(description=...)` (lệch plan ban đầu là gán
+  `__doc__`: `MCPServer` 2.x có sẵn tham số này, đã kiểm trong `tools/base.py`).
 - `snippets/dem-theo-tag.rb` (mới) — snippet đầu tiên: đếm Group/ComponentInstance trên
   toàn model (kể cả lồng trong component, qua `model.definitions` → `instances`) theo tag,
   trả `{ total_tags:, items: [[tag, so_luong], ...] }` sắp giảm dần, cắt ở `limit`.
@@ -81,8 +82,6 @@ Commit: `test(C02)` (bước 1), `feat(C02)` (2–5), `docs(C02)` (nghiệm thu)
   không biết nó có. Chấp nhận.
 - **`args` là biến cục bộ trên `TOPLEVEL_BINDING`**, còn sống sang lần `eval_ruby` sau. Vô
   hại: mỗi lần chạy snippet gán lại, và `eval_ruby` tự viết không dùng `args`.
-- **`MCPServer` 2.x có đọc `__doc__` gán động không** — chưa kiểm. Không đọc thì dùng tham số
-  mô tả của decorator nếu có; ghi lệch vào plan.
 - **`dem-theo-tag` trên model lớn**: duyệt mọi instance của mọi definition (model mục 10 có
   479 definition). Đo thời gian ở nghiệm thu; chậm quá 2 s thì ghi lại, chưa tối ưu trước.
 - Snippet không qua rubocop (`SourcePath: extension`). Chấp nhận: TC_Snippets chạy thật từng

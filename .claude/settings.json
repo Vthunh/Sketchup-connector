@@ -4,7 +4,8 @@
       "mcp__sketchup__list_sketchup",
       "mcp__sketchup__get_model_info",
       "mcp__sketchup__get_selection",
-      "mcp__sketchup__screenshot"
+      "mcp__sketchup__screenshot",
+      "mcp__sketchup__run_snippet"
     ],
     "ask": [
       "mcp__sketchup__eval_ruby"

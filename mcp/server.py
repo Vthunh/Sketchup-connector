@@ -1,8 +1,12 @@
 """MCP server: chuyển tool call của Claude sang SketchUp đang mở (extension SU Connector)."""
 
+import base64
+import json
+import re
 from pathlib import Path
 
 from mcp.server.mcpserver import Image, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 import su_client as su
 
@@ -50,6 +54,43 @@ def eval_ruby(code: str, pid: int | None = None) -> dict:
     hay save_as, KHÔNG mở hộp thoại (UI.messagebox...) — SketchUp đứng chờ tới khi đóng.
     Ưu tiên get_model_info / get_selection khi chúng đủ trả lời."""
     return su.call("eval_ruby", {"code": code}, pid)
+
+
+SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"
+SNIPPET_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+
+def snippet_header(path: Path) -> str:
+    """Khối comment `#` đầu file: mô tả snippet và args của nó."""
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            break
+        lines.append(line.lstrip("# ").rstrip())
+    return " ".join(lines)
+
+
+def snippet_list() -> str:
+    return "\n".join(f"- {p.stem}: {snippet_header(p)}" for p in sorted(SNIPPETS_DIR.glob("*.rb")))
+
+
+def snippet_code(name: str, args: dict | None) -> str:
+    """Code gửi cho eval_ruby: gán `args` rồi nội dung file, cùng một dòng để số dòng
+    trong backtrace khớp file. args đi qua JSON + base64: không thể phá chuỗi Ruby."""
+    path = SNIPPETS_DIR / f"{name}.rb"
+    if not SNIPPET_NAME.fullmatch(name) or not path.is_file():
+        raise ToolError(f"Không có snippet '{name}'. Hiện có:\n{snippet_list()}")
+    payload = base64.b64encode(json.dumps(args or {}, ensure_ascii=True).encode()).decode()
+    return f'args = JSON.parse("{payload}".unpack1("m")); ' + path.read_text(encoding="utf-8")
+
+
+@mcp.tool(description=(
+    "Chạy một đoạn Ruby lưu sẵn trong repo (snippets/, chủ đã duyệt), CHỈ ĐỌC model.\n"
+    "Ưu tiên tool này hơn eval_ruby khi có snippet trả lời được câu hỏi. args: Hash tham số.\n"
+    "Snippet hiện có:\n" + snippet_list()
+))
+def run_snippet(name: str, args: dict | None = None, pid: int | None = None) -> dict:
+    return su.call("eval_ruby", {"code": snippet_code(name, args)}, pid)
 
 
 if __name__ == "__main__":

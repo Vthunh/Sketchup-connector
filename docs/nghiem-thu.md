@@ -21,3 +21,13 @@ Chuẩn bị: `scripts\dev-install.ps1` đã chạy; mở Claude Code **mới** 
 | 8 | R8 | dùng SketchUp bình thường 5 phút khi extension chạy | không giật, không lỗi trong Ruby Console | **đạt** (2026-12-01): chủ dùng ~5 phút trên model lớn của mục 10 (pid 54708), không thấy giật, Ruby Console không có lỗi. Đánh giá bằng cảm nhận, không đo khung hình |
 | 9 | R7 | lần đầu mở SketchUp sau dev-install | không có hộp hỏi Windows Firewall (bind 127.0.0.1) | **đạt** (2026-11-30): chủ không thấy hộp hỏi; pid 40028 chỉ Listen `127.0.0.1:64354` (`Get-NetTCPConnection`); không có firewall rule nào cho `SketchUp.exe` (hộp hỏi từng hiện thì Windows đã tạo rule) |
 | 10 | intent Q4 | câu 2 trên model lớn nhất của chủ | ghi số entity / thời gian trả lời / có bị cắt `limit` không | **đạt** (2026-12-01): `Tang 6 - bep+san vuon KYKY - 0318.skp`, pid 54708. Cấp ngoài: 42 group, 44 component instance, 35 edge, 2 face, 7 section plane, 28 dimension, 40 construction line. Cắt `limit=50`: component 50/479, material 50/346; tag 32 và scene 17 không bị cắt. Thời gian `su_client.call` (2 đợt × 4 lượt, bỏ lượt đầu): trung vị 326 ms (324–330), mốc `hello` 218 ms (214–231). Số liệu nhảy theo bậc ~100 ms, khớp nhịp `UI.start_timer(0.1)`: phần lớn thời gian là chờ timer. `get_model_info` chậm hơn `hello` ≈ 108 ms, tức thêm khoảng một nhịp, chưa tách được bao nhiêu trong đó là thời gian đọc model |
+
+## C02 — `run_snippet` (SketchUp 2026)
+
+Chuẩn bị: mở Claude Code **mới** (MCP server đọc `snippets/` lúc khởi động); model thật.
+
+| # | Làm gì | Đạt khi | Kết quả |
+|---|---|---|---|
+| 1 | hỏi «model có bao nhiêu đồ theo từng tag?» | Claude gọi `run_snippet("dem-theo-tag")`, **không** hiện hộp hỏi quyền; số của 2 tag chọn ngẫu nhiên khớp với chủ tự đếm | chưa có bằng chứng |
+| 2 | nhờ Claude gọi `run_snippet` với tên `../x` | lỗi liệt kê snippet hiện có, SketchUp không chạy gì | chưa có bằng chứng |
+| 3 | `dem-theo-tag` trên model lớn của C01 mục 10 | ghi thời gian: 3 lượt, bỏ lượt đầu, trung vị kèm biên độ | chưa có bằng chứng |
