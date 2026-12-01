@@ -22,3 +22,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 02 | run-snippet | nghiệm thu | 2026-12-01 | nghiệm thu tay 3/3 đạt (`docs/nghiem-thu.md`): không hỏi quyền, `BEP`/`Light` khớp, ≈ 330 ms trên model mục 10 C01; chờ chủ duyệt diff |
 | 03 | duyet-plan-ve | 2-Design | 2026-12-01 | change lớn: duyệt plan vẽ một lần (`ok vẽ`), `eval_ruby` không hỏi trong lượt đó, tối đa 30 lệnh; intent được chấp nhận; đã đo hook vs luật `ask`; chưa đo Ctrl+Z theo bước |
 | 03 | duyet-plan-ve | 3-Build | 2026-12-02 | spec được chấp nhận: hook `ok vẽ` (đã đo hook vs `ask`, hook lỗi → hỏi), `step` + rào observer (đã đo TestUp), bản sao ra `data\`; chờ plan |
+| 03 | duyet-plan-ve | 3-Build | 2026-12-02 | plan được chấp nhận: giữ PROTOCOL_VERSION 1, hạn 30 phút |
