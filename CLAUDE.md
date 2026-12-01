@@ -46,7 +46,9 @@ Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay:
 1. Đọc model bằng tool chỉ đọc, rồi viết **plan vẽ**: các bước (mỗi bước một tên `step`, vd
    `tuong bao`, `cua`), số lệnh `eval_ruby` ước tính, file bản sao. **Dừng chờ** chủ gõ `ok vẽ`.
    Không tự vẽ trước khi có câu đó, kể cả khi hook chưa chặn.
-2. Lệnh đầu tiên của plan: lưu bản sao (không lưu đè file đang mở):
+2. Lệnh đầu tiên của plan: lưu bản sao (không lưu đè file đang mở). Model **chưa lưu lần
+   nào** (`model.path` rỗng) thì `save_copy` lỗi «Model must be saved before copying»: bỏ
+   bước này, ghi rõ trong plan (không tự `save_as`).
    ```ruby
    require 'fileutils'; m = Sketchup.active_model; d = 'E:/AI/Antigravity/data/sketchup-connector/ban-sao'
    FileUtils.mkdir_p(d); m.save_copy(File.join(d, "#{m.title.empty? ? 'chua-luu' : m.title}.#{Time.now.strftime('%Y%m%d-%H%M')}.skp"))
