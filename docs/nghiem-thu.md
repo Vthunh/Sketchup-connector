@@ -39,9 +39,9 @@ sao** hoặc file trống, không mở file dự án thật.
 
 | # | Làm gì | Đạt khi | Kết quả |
 |---|---|---|---|
-| 1 | chưa gõ `ok vẽ`, nhờ Claude vẽ một hộp | Claude viết plan rồi dừng; nếu nó gọi `eval_ruby` thì **có** hộp hỏi, lý do «Chưa duyệt plan vẽ» | chưa có bằng chứng |
-| 2 | gõ `ok vẽ` sau plan dựng một phòng (tường bao → cửa) | vẽ không hỏi; bản sao xuất hiện trong `E:\AI\Antigravity\data\sketchup-connector\ban-sao\` | chưa có bằng chứng |
+| 1 | chưa gõ `ok vẽ`, nhờ Claude vẽ một hộp | Claude viết plan rồi dừng; nếu nó gọi `eval_ruby` thì **có** hộp hỏi, lý do «Chưa duyệt plan vẽ» | **đạt** (2026-12-02, phiên cũ đã tự nạp lại `settings.json` sau `feat(C03)`): nhờ vẽ tủ 1200×600×800 → Claude viết plan rồi dừng. Sau một tin khác `ok vẽ`, `eval_ruby` `1+1` → chủ thấy hộp hỏi, bấm đồng ý. Chưa ghi lại lý do hiện trong hộp |
+| 2 | gõ `ok vẽ` sau plan dựng một phòng (tường bao → cửa) | vẽ không hỏi; bản sao xuất hiện trong `E:\AI\Antigravity\data\sketchup-connector\ban-sao\` | **đạt một phần** (2026-12-02, phiên cũ): `ok vẽ` → 4 lệnh `eval_ruby` không hỏi lần nào (chủ xác nhận), vẽ tủ trên file trống, đo lại 1200×600×800. **Không có bản sao**: file chưa lưu lần nào → `save_copy` lỗi «Model must be saved before copying»; luật sửa ở c13e112 (bỏ bước, ghi trong plan). Còn cần một lượt trên file đã lưu |
 | 3 | plan cần > 30 lệnh | lệnh thứ 31 hiện hộp hỏi, lý do «30/30» | chưa có bằng chứng |
-| 4 | Esc giữa chừng, gõ một tin khác, nhờ vẽ tiếp | `eval_ruby` hỏi lại | chưa có bằng chứng |
-| 5 | Ctrl+Z sau khi vẽ xong | mỗi lần bỏ đúng một bước của plan; ghi số lần Ctrl+Z | chưa có bằng chứng |
+| 4 | Esc giữa chừng, gõ một tin khác, nhờ vẽ tiếp | `eval_ruby` hỏi lại | **một phần** (2026-12-02): không bấm Esc, nhưng tin khác sau khi vẽ đã xoá cờ (thư mục cờ đổi lúc 00:52:08, đúng lúc gửi tin) và `eval_ruby` sau đó hỏi. Phần Esc: chưa có bằng chứng |
+| 5 | Ctrl+Z sau khi vẽ xong | mỗi lần bỏ đúng một bước của plan; ghi số lần Ctrl+Z | chưa có bằng chứng. Phiên cũ không làm được: MCP server khởi động trước `feat(C03)` nên không gửi `step` (kết quả thiếu `noi_vao_buoc`), mỗi lệnh một Ctrl+Z. Phải làm ở phiên mới |
 | 6 | đổi tên tạm `.claude/hooks/duyet_ve.py`, nhờ chạy `eval_ruby` (kể cả sau `ok vẽ`) | có hộp hỏi (hook lỗi rơi về hỏi); trả tên lại sau | chưa có bằng chứng |
