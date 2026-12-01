@@ -205,4 +205,114 @@ class TC_Commands < TestUp::TestCase
   ensure
     File.delete(path) if path && File.exist?(path)
   end
+
+  # --- C05: screenshot góc nhìn + zoom, luôn trả lại camera ---------------------------
+
+  GOC_SONG_SONG = %w[top bottom front back left right].freeze
+
+  def view = @model.active_view
+
+  def nhin_cho_trong
+    view.camera = Sketchup::Camera.new([0, -50_000.mm, 500.mm], [0, -100_000.mm, 500.mm], [0, 0, 1])
+  end
+
+  def cam_tuple(c = view.camera)
+    [c.eye, c.target, c.up].map { |p| p.to_a.map { |x| x.round(6) } } +
+      [c.perspective?, c.perspective? ? c.fov.round(6) : c.height.round(6)]
+  end
+
+  def hop_xa(x_mm)
+    g = @model.entities.add_group
+    f = g.entities.add_face([0, 0, 0], [1000.mm, 0, 0], [1000.mm, 1000.mm, 0], [0, 1000.mm, 0])
+    f.reverse! if f.normal.z < 0
+    f.pushpull(1000.mm)
+    g.transformation = Geom::Transformation.translation([x_mm.mm, 0, 0])
+    g
+  end
+
+  # % pixel khác màu nền của ảnh screenshot (xoá file sau khi đọc)
+  def chup_phan_tram(args)
+    r = C.call("screenshot", { "width" => 400 }.merge(args))
+    bg = @model.rendering_options["BackgroundColor"].to_a.first(3)
+    cols = Sketchup::ImageRep.new(r[:path]).colors
+    khac = cols.count { |c| c.to_a.first(3).zip(bg).sum { |a, b| (a - b).abs } > 30 }
+    (100.0 * khac / cols.size)
+  ensure
+    File.delete(r[:path]) if r && File.exist?(r[:path])
+  end
+
+  def test_camera_cho_7_goc
+    hop_xa(0)
+    khung = C.khung(@model, "model")
+    GOC_SONG_SONG.each { |g| refute(C.camera_cho(view, g, khung).perspective?, g) }
+    assert(C.camera_cho(view, "iso", khung).perspective?)
+    huong = ->(g) { c = C.camera_cho(view, g, khung); (c.eye - c.target).normalize.to_a.map { |x| x.round(3) } }
+    assert_equal([0.0, 0.0, 1.0], huong.call("top"))
+    assert_equal([0.0, -1.0, 0.0], huong.call("front"))
+    assert_equal([-1.0, 0.0, 0.0], huong.call("left"))
+  end
+
+  def test_screenshot_goc_chup_duoc_do_va_tra_lai_camera
+    hop_xa(5000)
+    nhin_cho_trong
+    truoc = cam_tuple
+    assert_operator(chup_phan_tram({}), :<, 1) # đối chứng: góc hiện tại không thấy hộp
+    (GOC_SONG_SONG + ["iso"]).each do |g|
+      assert_operator(chup_phan_tram({ "goc" => g }), :>, 5, g)
+      assert_equal(truoc, cam_tuple, "camera không trả lại sau goc=#{g}")
+    end
+  end
+
+  def test_screenshot_zoom_do_long_dung_cho
+    cha = @model.entities.add_group
+    con = cha.entities.add_group
+    f = con.entities.add_face([0, 0, 0], [100.mm, 0, 0], [100.mm, 100.mm, 0], [0, 100.mm, 0])
+    f.reverse! if f.normal.z < 0
+    f.pushpull(100.mm)
+    cha.transformation = Geom::Transformation.translation([20_000.mm, 0, 0])
+    tam = C.khung(@model, con.persistent_id).center.to_a.map { |x| x.to_mm.round }
+    assert_equal([20_050, 50, 50], tam)
+    nhin_cho_trong
+    truoc = cam_tuple
+    assert_operator(chup_phan_tram({ "zoom" => con.persistent_id }), :>, 5)
+    assert_operator(chup_phan_tram({ "zoom" => con.persistent_id.to_s, "goc" => "top" }), :>, 5)
+    assert_equal(truoc, cam_tuple)
+  end
+
+  def test_screenshot_zoom_mo_ho
+    d = @model.definitions.add("Tủ C05")
+    con = d.entities.add_group
+    con.entities.add_face([0, 0, 0], [100.mm, 0, 0], [100.mm, 100.mm, 0], [0, 100.mm, 0]).pushpull(-100.mm)
+    t1 = @model.entities.add_instance(d, Geom::Transformation.new)
+    @model.entities.add_instance(d, Geom::Transformation.translation([3000.mm, 0, 0]))
+    e = assert_raises(CommandError) { C.call("screenshot", { "zoom" => con.persistent_id }) }
+    assert_equal("AMBIGUOUS", e.code)
+    assert_equal(2, e.message.scan(/\d+\.\d+/).size, e.message)
+    duong = "#{t1.persistent_id}.#{con.persistent_id}"
+    assert_includes(e.message, duong)
+    assert_operator(chup_phan_tram({ "zoom" => duong }), :>, 5)
+  end
+
+  def test_screenshot_loi_van_tra_lai_camera
+    nhin_cho_trong
+    truoc = cam_tuple
+    e = assert_raises(CommandError) { C.call("screenshot", { "zoom" => 987_654_321 }) }
+    assert_equal("NOT_FOUND", e.code)
+    e = assert_raises(CommandError) { C.call("screenshot", { "goc" => "xien" }) }
+    assert_equal("BAD_ARG", e.code)
+    assert_match(/top.*iso/m, e.message)
+    e = assert_raises(CommandError) { C.call("screenshot", { "zoom" => @model.layers["Tag A"].persistent_id }) }
+    assert_equal("BAD_ARG", e.code)
+    assert_equal(truoc, cam_tuple)
+  end
+
+  def test_screenshot_goc_khong_vao_undo
+    hop_xa(0)
+    @model.start_operation("cpoint", true)
+    @model.entities.add_cpoint([1, 2, 3])
+    @model.commit_operation
+    chup_phan_tram({ "goc" => "top" })
+    Sketchup.undo
+    assert_equal(0, cpoints)
+  end
 end

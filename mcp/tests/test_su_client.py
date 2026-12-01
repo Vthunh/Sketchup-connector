@@ -234,3 +234,20 @@ def test_eval_ruby_step_sent_only_when_given(registry, fakes, monkeypatch):
     server.eval_ruby("1")
     sent = [r["args"] for r in f.requests if r["cmd"] == "eval_ruby"]
     assert sent == [{"code": "1", "step": "tuong bao"}, {"code": "1"}]
+
+
+# --- C05 screenshot goc / zoom ---------------------------------------------------
+
+def test_screenshot_goc_zoom_sent_only_when_given(registry, fakes, tmp_path, monkeypatch):
+    pngs = []
+    for i in range(2):
+        p = tmp_path / f"s{i}.png"
+        p.write_bytes(b"\x89PNG\r\n\x1a\nfake")
+        pngs.append(p)
+    f = add(fakes, registry, 100, replies={"screenshot": {"path": str(pngs[0])}})
+    monkeypatch.setattr(su, "REGISTRY_DIR", registry)
+    server.screenshot(width=400, goc="top", zoom=123)
+    f.replies["screenshot"] = {"path": str(pngs[1])}
+    server.screenshot(width=400)
+    sent = [r["args"] for r in f.requests if r["cmd"] == "screenshot"]
+    assert sent == [{"width": 400, "goc": "top", "zoom": 123}, {"width": 400}]
