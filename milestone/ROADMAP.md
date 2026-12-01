@@ -19,3 +19,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 01 | ket-noi-toi-thieu | xong | 2026-12-01 | chủ **tạm duyệt** diff (fa95bc5..29e2cf2), chưa đọc từng dòng; câu hỏi mở Q3 (câu hỏi hay gặp) chờ dùng thật |
 | 02 | run-snippet | 1-Plan | 2026-12-01 | change nhỏ: tool `run_snippet` chạy `snippets/*.rb` (chủ duyệt lúc merge) không hỏi; qua lệnh `eval_ruby` sẵn có, không đổi giao thức; chờ chủ chấp nhận plan |
 | 02 | run-snippet | nghiệm thu | 2026-12-01 | check.ps1 xanh (lint 0, pytest 21, SketchUp 24); chờ mở phiên Claude Code mới + nghiệm thu tay C02 |
+| 02 | run-snippet | nghiệm thu | 2026-12-01 | nghiệm thu tay 3/3 đạt (`docs/nghiem-thu.md`): không hỏi quyền, `BEP`/`Light` khớp, ≈ 330 ms trên model mục 10 C01; chờ chủ duyệt diff |
