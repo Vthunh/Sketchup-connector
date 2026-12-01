@@ -26,3 +26,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 03 | duyet-plan-ve | nghiệm thu | 2026-12-02 | check.ps1 xanh (lint 0, pytest 46, SketchUp 32); đo hook thật qua `claude -p` auto mode: tin thường chặn, `ok vẽ` cho chạy; chờ phiên Claude Code mới + nghiệm thu tay C03 |
 | 04 | doc-cai-dat-scene-phim-tat | 1-Plan | 2026-12-02 | change nhỏ: 3 snippet chỉ đọc (`doc-cai-dat`, `doc-scene`, `doc-phim-tat`), không đổi giao thức; sửa đi qua `eval_ruby` + `ok vẽ`; chờ chủ chấp nhận plan |
 | 04 | doc-cai-dat-scene-phim-tat | nghiệm thu | 2026-12-02 | plan được chấp nhận; check.ps1 xanh (lint 0, pytest 46, SketchUp 35); `get_shortcuts` đúng định dạng phím\tlệnh trên 2026; chờ phiên Claude Code mới + nghiệm thu tay C04 |
+| 05 | screenshot-goc-nhin | 2-Design | 2026-12-02 | change lớn: `screenshot` thêm góc nhìn chuẩn + zoom vào đối tượng, trả lại góc nhìn của chủ; intent được chấp nhận, 5 câu hỏi mở chuyển sang spec |
