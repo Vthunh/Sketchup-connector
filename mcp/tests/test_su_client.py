@@ -223,3 +223,14 @@ def test_run_snippet_description_lists_repo_snippets():
         first = path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
         assert path.stem in desc and first in desc
     assert "dem-theo-tag" in desc
+
+
+# --- C03 eval_ruby step --------------------------------------------------------
+
+def test_eval_ruby_step_sent_only_when_given(registry, fakes, monkeypatch):
+    f = add(fakes, registry, 100, replies={"eval_ruby": {"result": "1"}})
+    monkeypatch.setattr(su, "REGISTRY_DIR", registry)
+    server.eval_ruby("1", step="tuong bao")
+    server.eval_ruby("1")
+    sent = [r["args"] for r in f.requests if r["cmd"] == "eval_ruby"]
+    assert sent == [{"code": "1", "step": "tuong bao"}, {"code": "1"}]

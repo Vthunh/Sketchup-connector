@@ -127,4 +127,82 @@ class TC_Commands < TestUp::TestCase
     assert_match(/loi co y/, e.message)
     assert_equal(before, @model.entities.size)
   end
+
+  # --- C03: step = một bước của plan vẽ, một Ctrl+Z bỏ trọn bước ---------------
+
+  ADD_CPOINT = "Sketchup.active_model.entities.add_cpoint([rand(1000), rand(1000), 0])".freeze
+
+  def cpoints = @model.entities.grep(Sketchup::ConstructionPoint).size
+
+  def ve(step, code = ADD_CPOINT) = C.call("eval_ruby", { "code" => code, "step" => step })
+
+  def chu_thao_tac
+    @model.start_operation("Chủ", true)
+    @model.entities.add_cpoint([5, 5, 5])
+    @model.commit_operation
+  end
+
+  def test_step_cung_buoc_mot_undo
+    r = [ve("tuong"), ve("tuong"), ve("tuong")]
+    assert_equal([false, true, true], r.map { |x| x[:noi_vao_buoc] })
+    assert_equal([1, 2, 3], r.map { |x| x[:so_lenh_trong_buoc] })
+    assert_equal("tuong", r.last[:step])
+    Sketchup.undo
+    assert_equal(0, cpoints)
+  end
+
+  def test_step_hai_buoc_hai_undo
+    ve("tuong"); ve("tuong"); ve("cua"); ve("cua")
+    Sketchup.undo
+    assert_equal(2, cpoints)
+    Sketchup.undo
+    assert_equal(0, cpoints)
+  end
+
+  def test_step_khong_noi_vao_thao_tac_cua_chu
+    ve("tuong")
+    chu_thao_tac
+    refute(ve("tuong")[:noi_vao_buoc])
+    Sketchup.undo
+    assert_equal(2, cpoints) # chỉ mất lệnh Claude sau, thao tác của chủ còn
+  end
+
+  def test_step_khong_noi_sau_undo
+    ve("tuong"); ve("tuong")
+    Sketchup.undo
+    refute(ve("tuong")[:noi_vao_buoc])
+  end
+
+  def test_step_loi_giua_buoc_hoan_tac_ca_buoc
+    ve("cua") # bước trước, phải còn
+    ve("tuong"); ve("tuong")
+    e = assert_raises(CommandError) { ve("tuong", "#{ADD_CPOINT}; raise 'loi co y'") }
+    assert_equal("RUBY_ERROR", e.code)
+    assert_match(/loi co y/, e.message)
+    assert_match(/hoàn tác cả bước `tuong` \(3 lệnh\)/, e.message)
+    assert_equal(1, cpoints)
+    refute(ve("tuong")[:noi_vao_buoc]) # bước đã mất, lệnh sau mở bước mới
+  end
+
+  def test_step_loi_o_lenh_dau_khong_bao_ca_buoc
+    e = assert_raises(CommandError) { ve("tuong", "raise 'loi co y'") }
+    refute_match(/cả bước/, e.message)
+  end
+
+  def test_khong_step_khong_noi
+    ve("tuong")
+    r = C.call("eval_ruby", { "code" => ADD_CPOINT })
+    refute(r.key?(:noi_vao_buoc))
+    Sketchup.undo
+    assert_equal(1, cpoints)
+  end
+
+  def test_save_copy_trong_eval_ruby
+    path = File.join(Dir.tmpdir, "su_connector_ban_sao_#{rand(1_000_000_000)}.skp")
+    r = C.call("eval_ruby", { "code" => "Sketchup.active_model.save_copy(#{path.inspect})" })
+    assert_equal("true", r[:result])
+    assert(File.exist?(path))
+  ensure
+    File.delete(path) if path && File.exist?(path)
+  end
 end
