@@ -158,3 +158,68 @@ def test_tool_error_text_reaches_claude(registry, fakes, monkeypatch):
         anyio.run(server.mcp.call_tool, "eval_ruby", {"code": "raise"})
     assert not isinstance(e.value, UnexpectedToolError)
     assert "RUBY_ERROR" in str(e.value) and "loi co y" in str(e.value)
+
+
+# --- C02 run_snippet ---------------------------------------------------------
+
+import base64
+import re
+
+PREFIX = re.compile(r'^args = JSON\.parse\("([A-Za-z0-9+/=]*)"\.unpack1\("m"\)\); ')
+
+
+@pytest.fixture
+def snippets(tmp_path, monkeypatch):
+    d = tmp_path / "snippets"
+    d.mkdir()
+    (d / "vi-du.rb").write_text("# Ví dụ.\n# args: limit\nargs['limit']\n", encoding="utf-8")
+    monkeypatch.setattr(server, "SNIPPETS_DIR", d)
+    return d
+
+
+def decode_args(code: str) -> dict:
+    m = PREFIX.match(code)
+    assert m, code[:80]
+    return json.loads(base64.b64decode(m.group(1)))
+
+
+def test_snippet_code_prefix_then_file_on_same_line(snippets):
+    code = server.snippet_code("vi-du", {"limit": 3})
+    assert decode_args(code) == {"limit": 3}
+    assert PREFIX.sub("", code) == (snippets / "vi-du.rb").read_text(encoding="utf-8")
+    assert code.count("\n") == 3  # tiền tố không thêm dòng: backtrace khớp số dòng file
+
+
+def test_snippet_code_args_cannot_break_out_of_ruby_string(snippets):
+    nasty = {"s": "\"'\ #{system('x')}\n tiếng Việt", "n": None}
+    assert decode_args(server.snippet_code("vi-du", nasty)) == nasty
+    assert decode_args(server.snippet_code("vi-du", None)) == {}
+
+
+@pytest.mark.parametrize("name", ["../vi-du", "a/b", "VI-DU", "vi-du.rb", "", "-x", "khong-co"])
+def test_snippet_bad_name_lists_available(snippets, name):
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    with pytest.raises(ToolError) as e:
+        server.snippet_code(name, {})
+    assert "vi-du" in str(e.value)
+
+
+def test_run_snippet_sends_one_eval_ruby(registry, fakes, snippets, monkeypatch):
+    f = add(fakes, registry, 100, replies={"eval_ruby": {"result": "3"}})
+    monkeypatch.setattr(su, "REGISTRY_DIR", registry)
+    assert server.run_snippet("vi-du", {"limit": 3}) == {"result": "3"}
+    sent = [r for r in f.requests if r["cmd"] != "hello"]
+    assert [r["cmd"] for r in sent] == ["eval_ruby"]
+    assert sent[0]["args"]["code"] == server.snippet_code("vi-du", {"limit": 3})
+
+
+def test_run_snippet_description_lists_repo_snippets():
+    import anyio
+
+    tools = {t.name: t for t in anyio.run(server.mcp.list_tools)}
+    desc = tools["run_snippet"].description
+    for path in sorted(server.SNIPPETS_DIR.glob("*.rb")):
+        first = path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
+        assert path.stem in desc and first in desc
+    assert "dem-theo-tag" in desc
