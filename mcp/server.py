@@ -47,13 +47,16 @@ def screenshot(width: int = 1024, pid: int | None = None) -> Image:
 
 
 @mcp.tool()
-def eval_ruby(code: str, pid: int | None = None) -> dict:
+def eval_ruby(code: str, step: str | None = None, pid: int | None = None) -> dict:
     """Chạy đoạn Ruby trong SketchUp (Ruby API), trả `inspect` của giá trị cuối (cắt 20 000 ký tự).
     Mọi thay đổi gói trong MỘT operation: một Ctrl+Z hoàn tác trọn; lỗi thì model trở về như cũ.
+    step: tên bước trong plan vẽ (vd "tuong bao"). Các lệnh liên tiếp cùng step gộp thành một
+    Ctrl+Z (trừ khi chủ thao tác xen giữa); lỗi giữa bước thì CẢ BƯỚC bị hoàn tác, làm lại từ đầu.
     KHÔNG tự gọi start_operation/commit_operation (phá undo trọn gói), KHÔNG gọi model.save
-    hay save_as, KHÔNG mở hộp thoại (UI.messagebox...) — SketchUp đứng chờ tới khi đóng.
-    Ưu tiên get_model_info / get_selection khi chúng đủ trả lời."""
-    return su.call("eval_ruby", {"code": code}, pid)
+    hay save_as (save_copy ra file khác thì được), KHÔNG mở hộp thoại (UI.messagebox...) —
+    SketchUp đứng chờ tới khi đóng. Ưu tiên get_model_info / get_selection khi chúng đủ trả lời."""
+    args = {"code": code} if step is None else {"code": code, "step": step}
+    return su.call("eval_ruby", args, pid)
 
 
 SNIPPETS_DIR = Path(__file__).resolve().parent.parent / "snippets"

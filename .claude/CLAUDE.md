@@ -2,7 +2,8 @@
 
 Lý thuyết ở skill `claude-sdlc-by-anthropic`. File này chỉ nói **ở repo này làm ra sao**.
 Rút gọn so với himage-v1 vì đây là repo một người, hai thành phần, chạy trên máy cá nhân:
-không có agent planner/reviewer/simplifier, không có hook, không có GitHub CI.
+không có agent planner/reviewer/simplifier, không có GitHub CI. Hook duy nhất là
+`.claude/hooks/duyet_ve.py` (quyền `eval_ruby`, C03) — duyệt như code.
 
 ## Đọc gì trước
 

@@ -31,3 +31,17 @@ Chuẩn bị: mở Claude Code **mới** (MCP server đọc `snippets/` lúc kh�
 | 1 | hỏi «model có bao nhiêu đồ theo từng tag?» | Claude gọi `run_snippet("dem-theo-tag")`, **không** hiện hộp hỏi quyền; số của 2 tag chọn ngẫu nhiên khớp với chủ tự đếm | **đạt** (2026-12-01): pid 60292, model mục 10 của C01. `run_snippet("dem-theo-tag")` chạy, trả `total_tags` 25 (`Layer0` 15382, `vegetação` 846, `FormFonts` 465, … `PACE-DIM` 1, `tr` 1). Kết quả về dạng Ruby `inspect` (`{:total_tags=>…}`), không phải JSON. Chủ xác nhận không hiện hộp hỏi quyền (2 lần gọi); tự đếm `BEP` 2, `Light` 4, khớp |
 | 2 | nhờ Claude gọi `run_snippet` với tên `../x` | lỗi liệt kê snippet hiện có, SketchUp không chạy gì | **đạt** (2026-12-01): `../x`, `khong-co`, `dem-theo-tag.rb` đều ra `Không có snippet '<tên>'. Hiện có:` kèm dòng mô tả `dem-theo-tag`. Lỗi ném ra trong `snippet_code`, trước `su.call`, nên SketchUp không nhận lệnh nào (đọc code, không quan sát phía SketchUp) |
 | 3 | `dem-theo-tag` trên model lớn của C01 mục 10 | ghi thời gian: 3 lượt, bỏ lượt đầu, trung vị kèm biên độ | **đạt** (2026-12-01): đo `run_snippet` trong Python (2 đợt × 4 lượt, bỏ lượt đầu) được trung vị 322 ms (321–335) và 332 ms (326–334). Mốc `hello` 218 ms (217–220) và 223 ms (213–228). Chênh khoảng 105 ms, tức một nhịp `UI.start_timer(0.1)`, cùng mẫu với `get_model_info` ở C01 mục 10. Còn rất xa ngưỡng 2 s, chưa cần tối ưu. Chưa tách được thời gian Ruby chạy thật: đo bên trong qua `eval_ruby` trực tiếp đã bị chặn vì đi vòng qua hộp hỏi quyền |
+
+## C03 — duyệt plan vẽ một lần (SketchUp 2026)
+
+Chuẩn bị: mở Claude Code **mới** ở **auto mode** (nạp hook mới); trong SketchUp mở một **bản
+sao** hoặc file trống, không mở file dự án thật.
+
+| # | Làm gì | Đạt khi | Kết quả |
+|---|---|---|---|
+| 1 | chưa gõ `ok vẽ`, nhờ Claude vẽ một hộp | Claude viết plan rồi dừng; nếu nó gọi `eval_ruby` thì **có** hộp hỏi, lý do «Chưa duyệt plan vẽ» | chưa có bằng chứng |
+| 2 | gõ `ok vẽ` sau plan dựng một phòng (tường bao → cửa) | vẽ không hỏi; bản sao xuất hiện trong `E:\AI\Antigravity\data\sketchup-connector\ban-sao\` | chưa có bằng chứng |
+| 3 | plan cần > 30 lệnh | lệnh thứ 31 hiện hộp hỏi, lý do «30/30» | chưa có bằng chứng |
+| 4 | Esc giữa chừng, gõ một tin khác, nhờ vẽ tiếp | `eval_ruby` hỏi lại | chưa có bằng chứng |
+| 5 | Ctrl+Z sau khi vẽ xong | mỗi lần bỏ đúng một bước của plan; ghi số lần Ctrl+Z | chưa có bằng chứng |
+| 6 | đổi tên tạm `.claude/hooks/duyet_ve.py`, nhờ chạy `eval_ruby` (kể cả sau `ok vẽ`) | có hộp hỏi (hook lỗi rơi về hỏi); trả tên lại sau | chưa có bằng chứng |

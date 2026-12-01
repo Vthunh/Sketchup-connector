@@ -19,7 +19,12 @@ Change **lớn** (đổi giao thức `eval_ruby`, thêm hook quyền). R1–R7 t
   - `UserPromptSubmit`: `python "$CLAUDE_PROJECT_DIR/.claude/hooks/duyet_ve.py" prompt`
   - `PreToolUse`, matcher `mcp__sketchup__eval_ruby`:
     `python "$CLAUDE_PROJECT_DIR/.claude/hooks/duyet_ve.py" tool || printf '%s' '<json ask>'`
-  - `deny`: `Write`/`Edit` vào `~/AppData/Local/su-connector/**`.
+  - `deny`: `Write`/`Edit` vào `~/AppData/Local/su-connector/**`. *Lệch (bước 3):* Claude Code
+    báo luật `Write(...)` không có tác dụng, chỉ `Edit(...)` phủ mọi tool sửa file. Gỡ luật
+    `Write` bị auto mode chặn («Undermining Oversight») → để nguyên, vô hại, chủ tự gỡ.
+  - *Đo bước 3 (2026-12-02, `claude -p` auto mode, MCP thật, SketchUp đóng):* tin thường →
+    `eval_ruby` bị chặn «Chưa duyệt plan vẽ»; `ok vẽ` → cho chạy (về `NO_INSTANCE`), cờ
+    `da_dung: 1`. `$CLAUDE_PROJECT_DIR` thế đúng trên Windows.
 - `extension/su_connector/commands.rb` — `eval_ruby` nhận `args["step"]` (R6):
   - một `ModelObserver` nhỏ đếm commit / undo / redo, **gắn lười** vào model đang mở ở lần
     đầu có `step` (đổi model thì gắn lại, quên bước cũ);

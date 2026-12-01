@@ -66,18 +66,62 @@ module VThunh
       end
 
       # Gói trong một operation: một Ctrl+Z hoàn tác trọn; lỗi giữa chừng thì model trở về như trước.
+      # args["step"] (C03): lệnh cùng step với lệnh Claude ngay trước nối vào nó (transparent)
+      # → một Ctrl+Z bỏ trọn bước. Lỗi khi đang nối thì abort huỷ cả bước (API không huỷ riêng được).
       def self.eval_ruby(args)
         model = Sketchup.active_model
-        model.start_operation("Claude: eval_ruby", true)
+        step = args["step"]&.to_s
+        chain = !step.nil? && chain?(model, step)
+        model.start_operation(step ? "Claude: #{step}" : "Claude: eval_ruby", true, false, chain)
         begin
           result = eval(args["code"].to_s, TOPLEVEL_BINDING, "eval_ruby") # rubocop:disable Security/Eval
         rescue StandardError, ScriptError => e
           model.abort_operation
+          msg = "#{e.class}: #{e.message}"
+          msg += "\nĐã hoàn tác cả bước `#{step}` (#{@step[:count] + 1} lệnh): làm lại bước từ đầu." if chain
+          @step = nil if step
           trace = (e.backtrace || []).first(10).join("\n")
-          raise CommandError.new("RUBY_ERROR", "#{e.class}: #{e.message}\n#{trace}")
+          raise CommandError.new("RUBY_ERROR", "#{msg}\n#{trace}")
         end
         model.commit_operation
-        { result: truncate(result.inspect) }
+        return { result: truncate(result.inspect) } unless step
+
+        count = chain ? @step[:count] + 1 : 1
+        @step = { model: model, name: step, sig: watcher(model).sig, count: count }
+        { result: truncate(result.inspect), step: step, noi_vao_buoc: chain, so_lenh_trong_buoc: count }
+      end
+
+      # Đếm mọi commit / undo / redo trên model. Chữ ký đổi từ sau lệnh Claude trước = có thao
+      # tác khác chen vào (của chủ) → không nối, nếu không transparent sẽ gộp vào thao tác đó.
+      class UndoWatcher < Sketchup::ModelObserver
+        attr_reader :sig
+
+        def initialize
+          super
+          @sig = 0
+        end
+
+        def onTransactionCommit(_model)
+          @sig += 1
+        end
+
+        def onTransactionUndo(_model)
+          @sig += 1
+        end
+
+        def onTransactionRedo(_model)
+          @sig += 1
+        end
+      end
+
+      # Gắn lười, một watcher mỗi model (đổi file thì model mới, bước cũ tự hết khớp).
+      def self.watcher(model)
+        (@watchers ||= {})[model] ||= UndoWatcher.new.tap { |w| model.add_observer(w) }
+      end
+
+      def self.chain?(model, step)
+        s = @step
+        !s.nil? && s[:model] == model && s[:name] == step && s[:sig] == watcher(model).sig
       end
 
       def self.entity_hash(entity)

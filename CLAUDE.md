@@ -12,7 +12,9 @@ Quy trình làm việc (SDLC) ở `.claude/CLAUDE.md`, không ở file này.
 - `scripts\dev-install.ps1 [-Uninstall]` — nạp extension từ repo vào SketchUp 2026 (một file
   trong Plugins). **Chủ chạy**, agent không chạy.
 - MCP server: `.mcp.json` (`uv run --directory mcp python server.py`), nạp khi mở phiên
-  Claude Code; `eval_ruby` luôn hỏi chủ (`.claude/settings.json`).
+  Claude Code. `eval_ruby` do hook `.claude/hooks/duyet_ve.py` quyết: hỏi chủ, trừ trong cửa
+  sổ duyệt (chủ gõ đúng `ok vẽ` → 30 lệnh / 30 phút / tới tin nhắn kế tiếp). Hook không nằm
+  trong luật `ask` vì luật `ask` thắng hook (đo ở C03).
 
 Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay: `docs/nghiem-thu.md`.
 
@@ -38,6 +40,20 @@ Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay:
 - Giao thức JSON giữa `mcp/` và `extension/` là **một hợp đồng**: đổi một lệnh thì sửa cả
   hai phía trong cùng commit.
 - Số phiên bản một nguồn: `extension/su_connector/version.rb`. **Agent không tự tăng.**
+
+## Vẽ / sửa model của chủ (C03)
+
+1. Đọc model bằng tool chỉ đọc, rồi viết **plan vẽ**: các bước (mỗi bước một tên `step`, vd
+   `tuong bao`, `cua`), số lệnh `eval_ruby` ước tính, file bản sao. **Dừng chờ** chủ gõ `ok vẽ`.
+   Không tự vẽ trước khi có câu đó, kể cả khi hook chưa chặn.
+2. Lệnh đầu tiên của plan: lưu bản sao (không lưu đè file đang mở):
+   ```ruby
+   require 'fileutils'; m = Sketchup.active_model; d = 'E:/AI/Antigravity/data/sketchup-connector/ban-sao'
+   FileUtils.mkdir_p(d); m.save_copy(File.join(d, "#{m.title.empty? ? 'chua-luu' : m.title}.#{Time.now.strftime('%Y%m%d-%H%M')}.skp"))
+   ```
+3. Mỗi lệnh vẽ truyền `step` của bước đang làm → một Ctrl+Z bỏ trọn bước. Lỗi giữa bước thì
+   cả bước đã bị hoàn tác: làm lại bước từ đầu. Chụp `screenshot` kiểm sau mỗi bước.
+4. Hết 30 lệnh hoặc hộp hỏi hiện ra: dừng, báo đã tới bước nào, chờ duyệt tiếp.
 
 ## Architecture
 

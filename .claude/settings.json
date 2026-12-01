@@ -7,8 +7,32 @@
       "mcp__sketchup__screenshot",
       "mcp__sketchup__run_snippet"
     ],
-    "ask": [
-      "mcp__sketchup__eval_ruby"
+    "deny": [
+      "Write(~/AppData/Local/su-connector/**)",
+      "Edit(~/AppData/Local/su-connector/**)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/duyet_ve.py\" prompt"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__sketchup__eval_ruby",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/duyet_ve.py\" tool || printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"hook duyet_ve.py loi -> hoi nhu binh thuong\"}}'"
+          }
+        ]
+      }
     ]
   }
 }

@@ -5,7 +5,7 @@
 | Tầng | Kiểm gì | Chạy bằng |
 |---|---|---|
 | 1. Lint | yêu cầu Extension Warehouse (namespace, cấu trúc file), API lỗi thời / lỗi đã biết với SketchUp 2026 | `rubocop-sketchup`, Ruby 3.4 ngoài SketchUp, gem trong `vendor/bundle` |
-| 2. MCP server | chọn instance, file registry chết / bận, lệch giao thức, lỗi chuyển tiếp, ảnh | pytest + SketchUp giả (socket server trong thread), `mcp/tests/` |
+| 2. MCP server | chọn instance, file registry chết / bận, lệch giao thức, lỗi chuyển tiếp, ảnh; hook `duyet_ve.py` + cấu hình hook trong `.claude/settings.json` (`test_duyet_ve.py`) | pytest + SketchUp giả (socket server trong thread), `mcp/tests/` |
 | 3. Trong SketchUp thật | lệnh trên model thật, giao thức, undo, server + registry | TestUp 2 chế độ CI, `scripts\run-su-tests.ps1` |
 
 Không có tầng «logic Ruby thuần» riêng: gần hết code gọi Ruby API, chạy thật trong SketchUp
