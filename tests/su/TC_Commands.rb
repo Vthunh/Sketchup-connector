@@ -227,6 +227,7 @@ class TC_Commands < TestUp::TestCase
     f.reverse! if f.normal.z < 0
     f.pushpull(1000.mm)
     g.transformation = Geom::Transformation.translation([x_mm.mm, 0, 0])
+    g.material = "red" # mặt trắng mặc định trùng nền trắng: % pixel chỉ đếm được cạnh
     g
   end
 
@@ -253,6 +254,7 @@ class TC_Commands < TestUp::TestCase
   end
 
   def test_screenshot_goc_chup_duoc_do_va_tra_lai_camera
+    @model.entities.clear! # fixture có ghế cách ~25 m: zoom "model" làm hộp 1 m quá nhỏ để đo
     hop_xa(5000)
     nhin_cho_trong
     truoc = cam_tuple
@@ -269,6 +271,7 @@ class TC_Commands < TestUp::TestCase
     f = con.entities.add_face([0, 0, 0], [100.mm, 0, 0], [100.mm, 100.mm, 0], [0, 100.mm, 0])
     f.reverse! if f.normal.z < 0
     f.pushpull(100.mm)
+    con.material = "red"
     cha.transformation = Geom::Transformation.translation([20_000.mm, 0, 0])
     tam = C.khung(@model, con.persistent_id).center.to_a.map { |x| x.to_mm.round }
     assert_equal([20_050, 50, 50], tam)
@@ -280,10 +283,12 @@ class TC_Commands < TestUp::TestCase
   end
 
   def test_screenshot_zoom_mo_ho
+    @model.entities.clear! # "Hộp 1" của fixture (≈2.5 m, ở gốc) trùm lên hộp 100 mm, che khuất khi zoom
     d = @model.definitions.add("Tủ C05")
     con = d.entities.add_group
     con.entities.add_face([0, 0, 0], [100.mm, 0, 0], [100.mm, 100.mm, 0], [0, 100.mm, 0]).pushpull(-100.mm)
-    t1 = @model.entities.add_instance(d, Geom::Transformation.new)
+    con.material = "red"
+    t1 =@model.entities.add_instance(d, Geom::Transformation.new)
     @model.entities.add_instance(d, Geom::Transformation.translation([3000.mm, 0, 0]))
     e = assert_raises(CommandError) { C.call("screenshot", { "zoom" => con.persistent_id }) }
     assert_equal("AMBIGUOUS", e.code)

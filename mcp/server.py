@@ -37,9 +37,20 @@ def get_selection(limit: int = 50, pid: int | None = None) -> dict:
 
 
 @mcp.tool()
-def screenshot(width: int = 1024, pid: int | None = None) -> Image:
-    """Chụp góc nhìn hiện tại của SketchUp, trả ảnh PNG. width tối đa 2048."""
-    result = su.call("screenshot", {"width": width}, pid)
+def screenshot(width: int = 1024, goc: str | None = None, zoom: str | int | None = None,
+               pid: int | None = None) -> Image:
+    """Chụp SketchUp, trả ảnh PNG. width tối đa 2048. Không truyền goc/zoom → góc nhìn hiện tại.
+    goc: top, bottom, front, back, left, right (chiếu SONG SONG — dùng để kiểm kích thước, khe
+    hở, căn hàng) hoặc iso (phối cảnh). front = đứng phía −Y nhìn về +Y (trục xanh lá).
+    zoom: "model" (vừa toàn model, mặc định khi có goc), một persistent_id (từ get_selection hay
+    kết quả vẽ; zoom đúng cả đồ nằm trong group), hoặc đường dẫn "id.id" khi gặp lỗi AMBIGUOUS
+    (đồ nằm trong component đặt nhiều chỗ). Chụp xong góc nhìn của chủ được trả lại y như cũ."""
+    args = {"width": width}
+    if goc is not None:
+        args["goc"] = goc
+    if zoom is not None:
+        args["zoom"] = zoom
+    result = su.call("screenshot", args, pid)
     path = Path(result["path"])
     data = path.read_bytes()
     path.unlink(missing_ok=True)

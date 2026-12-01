@@ -38,6 +38,11 @@ Change **lớn** (thêm tham số lệnh `screenshot` = đổi giao thức, ki�
 **Không đổi:** `su_client.py`, `server.rb`, `registry.rb`, `.claude/settings.json` (`screenshot`
 đã trong `allow`), `PROTOCOL_VERSION`.
 
+*Lệch khi làm (2026-12-02):* 3 test SketchUp viết ở `test(C05)` đo sai, code đúng (kiểm bằng
+ảnh chụp ra file): hộp không màu có mặt trắng trùng nền trắng → % pixel chỉ đếm cạnh; zoom
+`"model"` bị kéo xa bởi ghế của fixture cách ~25 m; «Hộp 1» của fixture (≈2.5 m ở gốc) trùm
+hộp 100 mm. Sửa **cách đo** trong test (tô đỏ hộp, `entities.clear!` ở 2 test), không sửa ngưỡng.
+
 ## Order of work
 
 1. **Test fail trước** (`TC_Commands.rb`, `test_su_client.py`), xác nhận fail đúng lý do

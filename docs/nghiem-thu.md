@@ -55,3 +55,15 @@ Chuẩn bị: mở Claude Code **mới** (MCP server đọc lại `snippets/`); 
 | 1 | hỏi «model đang dùng đơn vị gì, style gì, có bật bóng không?» | Claude gọi `run_snippet("doc-cai-dat")`, **không** hỏi quyền; khớp Model Info / Styles / Shadows | chưa có bằng chứng |
 | 2 | hỏi «liệt kê scene, scene nào ẩn tag gì?» | `doc-scene`; 2 scene chủ chọn khớp Scenes panel (tên, tag ẩn) | chưa có bằng chứng |
 | 3 | hỏi «phím tắt của Push/Pull là gì?» | `doc-phim-tat`; khớp Window → Preferences → Shortcuts | chưa có bằng chứng |
+
+## C05 — screenshot góc nhìn + zoom (SketchUp 2026)
+
+Chuẩn bị: mở Claude Code **mới** (MCP server mới); model thật.
+
+| # | Làm gì | Đạt khi | Kết quả |
+|---|---|---|---|
+| 1 | «cho xem model từ trên xuống» | ảnh top song song vừa toàn model; góc nhìn của chủ không đổi sau đó | chưa có bằng chứng |
+| 2 | chọn một đồ, «chụp chính diện cái này» | ảnh front zoom đúng đồ đó | chưa có bằng chứng |
+| 3 | đồ trong group (vd cánh tủ C03); đồ trong component đặt nhiều chỗ | zoom đúng chỗ; trường hợp sau Claude nhận `AMBIGUOUS` rồi gọi lại bằng đường dẫn | chưa có bằng chứng |
+| 4 | nhìn cửa sổ SketchUp trong lúc Claude chụp | không nháy sang góc khác (nháy thì ghi lại) | chưa có bằng chứng |
+| 5 | `top` trên model lớn mục 10 C01 | ghi thời gian: 3 lượt, bỏ lượt đầu, trung vị kèm biên độ | chưa có bằng chứng |

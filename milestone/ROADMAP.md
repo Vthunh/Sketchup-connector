@@ -29,3 +29,4 @@ Giai đoạn: 1-Plan · 2-Design · 3-Build · 4-Test · nghiệm thu · xong ·
 | 05 | screenshot-goc-nhin | 2-Design | 2026-12-02 | change lớn: `screenshot` thêm góc nhìn chuẩn + zoom vào đối tượng, trả lại góc nhìn của chủ; intent được chấp nhận, 5 câu hỏi mở chuyển sang spec |
 | 05 | screenshot-goc-nhin | 3-Build | 2026-12-02 | spec được chấp nhận: 7 góc, zoom id / đường dẫn (lồng tự tính khung, mơ hồ → AMBIGUOUS), trả lại camera; đã đo camera không vào undo, view.camera sống, view.zoom sai với đồ lồng; giữ PROTOCOL_VERSION 1 |
 | 05 | screenshot-goc-nhin | 3-Build | 2026-12-02 | plan viết xong, chờ chủ chấp nhận |
+| 05 | screenshot-goc-nhin | nghiệm thu | 2026-12-02 | plan được chấp nhận; check.ps1 xanh (lint 0, pytest 47, SketchUp 41); 3 test đo sai lúc đầu (mặt trắng trùng nền, fixture che) — sửa cách đo, ghi trong plan; chờ phiên Claude Code mới + nghiệm thu tay C05 |

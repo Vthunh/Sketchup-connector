@@ -54,7 +54,10 @@ Chi tiết từng tầng, bẫy đã gặp: `docs/testing.md`. Nghiệm thu tay:
    FileUtils.mkdir_p(d); m.save_copy(File.join(d, "#{m.title.empty? ? 'chua-luu' : m.title}.#{Time.now.strftime('%Y%m%d-%H%M')}.skp"))
    ```
 3. Mỗi lệnh vẽ truyền `step` của bước đang làm → một Ctrl+Z bỏ trọn bước. Lỗi giữa bước thì
-   cả bước đã bị hoàn tác: làm lại bước từ đầu. Chụp `screenshot` kiểm sau mỗi bước.
+   cả bước đã bị hoàn tác: làm lại bước từ đầu. Sau mỗi bước tự kiểm bằng
+   `screenshot(goc="top"/"front", zoom=<id vừa vẽ>)` (song song, đúng tỉ lệ; góc nhìn của chủ
+   được trả lại). **Camera không vào lịch sử Ctrl+Z**: không đổi góc nhìn thật của chủ qua
+   `eval_ruby` trừ khi được nhờ.
 4. Hết 30 lệnh hoặc hộp hỏi hiện ra: dừng, báo đã tới bước nào, chờ duyệt tiếp.
 
 ## Architecture
